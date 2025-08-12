@@ -1,31 +1,40 @@
-// server.js
 import express from "express";
+import bodyParser from "body-parser";
 import cors from "cors";
 import Pusher from "pusher";
 
 const app = express();
+app.use(bodyParser.json());
 app.use(cors());
-app.use(express.json());
 
-// Setup Pusher with your credentials
+// 🔹 Initialize Pusher with your credentials
 const pusher = new Pusher({
-  appId: "2035248",
-  key: "859e223d0682b2852bfa",
-  secret: "9094f9129aa2fb3035b5",
-  cluster: "ap2",
+  appId: process.env.2035248,
+  key: process.env.859e223d0682b2852bfa,
+  secret: process.env.9094f9129aa2fb3035b5,
+  cluster: process.env.ap2,
   useTLS: true
 });
 
-// Endpoint to send a hug
+// 🔹 Test route
+app.get("/", (req, res) => {
+  res.send("LoveBridge Backend is running ❤️");
+});
+
+// 🔹 Send Hug endpoint
 app.post("/send-hug", async (req, res) => {
   try {
-    await pusher.trigger("virtual-hugs", "new-hug", {});
-    res.json({ success: true, message: "Hug sent!" });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, error: err.message });
+    await pusher.trigger("lovebridge-channel", "hug-event", {
+      message: "💖 You got a virtual hug!"
+    });
+    res.status(200).send({ success: true, message: "Hug sent!" });
+  } catch (error) {
+    console.error("Error sending hug:", error);
+    res.status(500).send({ success: false, error: "Failed to send hug" });
   }
 });
 
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
